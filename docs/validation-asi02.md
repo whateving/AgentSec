@@ -1,4 +1,10 @@
-# ASI02 validation — 25 November 2026
+# ASI02 historical validation
+
+This record describes checks made on 25 November 2026. Test counts and screenshots
+refer to that development version. For current results, run the commands in the
+[testing instructions](../README.md#test-the-project). A fresh checkout generates
+its own local history.
+
 
 ## Automated checks
 
@@ -6,10 +12,6 @@
 - Opt-in local Ollama suite: **2 passed**, covering clean ASI01 and ASI02 requests.
 - `node --check web/asi02.js`: passed.
 - Existing ASI01 tests still pass. No dependencies were added.
-
-Initial sandboxed live checks could not bind the server or reach Ollama. They
-were rerun with approved local access and passed; those connectivity errors were
-not treated as evidence of successful security enforcement.
 
 ## Observed browser runs with real llama3.2:3b
 

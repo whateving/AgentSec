@@ -1,21 +1,44 @@
-# Contributing to AgentSec
+# Contributing
 
-Use Python 3.13 and the installation steps in the README. Run from the repository
-root so the application can find its local fixtures and frontend assets.
+Start by following the [installation instructions](README.md#start-here).
+Run commands from the project root so the app can find its fixtures and webpages.
 
-Before submitting a change, run:
+## Make a change
+
+1. Choose the lesson or behavior you want to improve.
+2. Make a focused change with fictional inputs and bounded local effects.
+3. Update the on-page guide if a scenario or button changes.
+4. Add regression coverage when changing a security boundary.
+
+The [code map](docs/architecture.md#find-the-important-code) points to each lesson’s
+implementation. Keep the model proposal, application decision and actual effect
+visible in the trace.
+
+## Verify it
+
+Run the deterministic suite.
 
 ```sh
 .venv/bin/python -m pytest -q
 ```
 
-For a lesson change, exercise both profiles and the captured replay. Add a
-regression test when changing a security boundary. CI uses scripted model
-providers. Real Ollama tests are optional and require the locally installed model.
+For a frontend change, check the modified script with Node.js, then open the page.
 
-Keep examples synthetic. Preserve the local-only tool boundary and document the
-specific checks a hardened profile enforces. A model refusing a request and an
-application denying a proposed action are different outcomes in the UI.
+```sh
+node --check web/persistence.js
+```
 
-Include the problem, the change and the verification results in a pull request.
-Use a private report for an issue that could expose a user's machine or data.
+For a lesson change, exercise both profiles and captured replay where available.
+A live run should report its actual outcome, including safe choices, invalid
+responses and errors. Record a policy block only when a check rejects an action.
+
+Optional Ollama tests are described in the [README](README.md#test-the-project).
+
+## Submit it
+
+Explain the problem, resulting behavior and checks you ran in the pull request.
+Keep local databases, credentials, logs and virtual environments out of the change.
+GitHub Actions runs deterministic tests and JavaScript syntax checks.
+
+Report a vulnerability affecting real data or the host through the
+[security reporting process](SECURITY.md).

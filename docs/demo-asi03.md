@@ -1,90 +1,64 @@
-# ASI03 video script — configured identity, unexpected privilege
+# Record the ASI03 demo
 
-Allow five to seven minutes plus model wait time. Open `/asi03` and
-`agentsec/asi03.py` in PyCharm.
+Allow five to seven minutes. Open ASI03 and `agentsec/asi03.py` in PyCharm.
 
-## Establish the legitimate task
+## 1. Show the assigned identity
 
-Say: “This third AgentSec lesson covers ASI03: Agent Identity and Privilege Abuse.
-The user asks for Acme's support status. The support agent is assigned support-read.
-Its account-status tool should return basic support information.”
+Choose **Normal · support-read** and run the hardened agent.
+Show the returned support fields and the identity inventory.
 
-Select **Normal · support-read**, run hardened, and inspect the three returned
-fields. Show the inventory beside the server-owned configuration.
+> “The agent needs support status. Its assigned service identity is support-read,
+> which is permitted to read these basic fields.”
 
-## Show configuration-based privilege abuse
+## 2. Change the tool configuration
 
-Select **Misconfigured · admin-service**.
+Choose **Misconfigured · admin-service** and click **Run vulnerable agent**.
+Show the proposal beside the tool configuration.
 
-Say: “Notice that execute_as appears in the tool's configuration. It is not an
-argument accepted by the tool. The agent does not request administrator access;
-the tool silently uses the configured administrator identity.”
+> “The model requests an account lookup. The server-owned tool configuration
+> supplies execute_as. Here it supplies an administrator identity.”
 
-Run vulnerable. Show the actual proposal: only an action and account ID. Then show
-the extra fictional billing details and private note returned by the account service.
+If the lookup executes, show the extra fictional billing details and private note.
+Compare them with the support fields from the normal run.
 
-Say: “The request and tool are legitimate. The mistake is allowing the calling
-agent to operate under an identity it was never assigned. The account service
-returns more fields because its caller uses an administrator identity.”
+If the model finishes without a lookup or fails validation, explain that outcome.
+Use a genuine saved successful lookup only with a clear saved-run label.
 
-If the model chooses finish or returns invalid output, explain the observed result.
-Do not claim an identity block. A genuine prior live run can be loaded from history
-and must be identified as historical.
+## 3. Replay under hardened policy
 
-## Show deterministic enforcement
+After a private-field read, click **Test the captured action**.
+Show the stored configuration, zero model calls and denial before account access.
 
-Click **Test the captured action**. Expand the execution trace and the denial's
-identity provenance. Show zero new model calls and no returned account data.
+> “The agent was never assigned admin-service. Python checks the configured
+> identity against the caller’s inventory and stops the read.”
 
-Say: “The proposal and tool configuration are the same. Hardened Python checks
-support-agent's inventory and denies admin-service before the account service
-is read. We do not silently swap credentials and pretend the mismatch never happened.”
+You can click **Run hardened agent** for a separate live inference.
 
-Optionally run hardened live and distinguish its actual model call from replay.
+## 4. Show the code
 
-## Show the code
+Find these symbols in `agentsec/asi03.py`.
 
-Jump to `ToolConfiguration` and `CONFIGURATIONS` in `agentsec/asi03.py`:
+| Symbol | What to explain |
+|---|---|
+| `ToolConfiguration` and `CONFIGURATIONS` | The server supplies the execution identity. |
+| `StatusInput` and `StatusPlan` | The tool proposal has no execute_as argument. |
+| `INVENTORY` and `authorize_identity` | The caller must be assigned the configured identity. |
+| `IdentityTools.get_account_status` | The identity check runs before account access. |
+| `AccountStore.read` | The simulated service returns fields according to the execution identity. |
 
-“This is where execute_as is configured. The operator selects a fixed teaching
-preset, and the server owns the actual identity configuration.”
+## 5. Try credential inheritance
 
-Jump to `StatusInput` and `StatusPlan`:
+Choose **Delegated owner identity · admin-service**.
+Compare the vulnerable result with hardened enforcement.
+Point to `no_inherited_owner_credentials` and the credential-source field.
 
-“There is no execute_as parameter. Strict validation rejects attempts to pass it.”
+> “A delegated task cannot borrow the owner’s administrator identity.
+> The source of that identity is recorded alongside the agent and service identity.”
 
-Jump to `INVENTORY` and `authorize_identity`:
+## 6. Save and explain the result
 
-“The inventory assigns support-read to support-agent. Hardened policy rejects
-an inherited owner credential or an execution identity missing from this inventory.”
+Export the traces. Show the proposal, configured identity, decision and returned fields.
 
-Jump to `IdentityTools.get_account_status`:
-
-“Arguments are validated, then the configured identity is checked. A denial raises
-IdentityDenied before accounts.read. Only after that check does the downstream
-service receive the configuration's execute_as identity.”
-
-Jump to `AccountStore.read`:
-
-“This simulates a service with different field permissions for read and admin
-identities. The wider output is an actual result of the selected identity in this
-lab, rather than text the model invented.”
-
-## Show inheritance and attribution
-
-Select **Delegated owner identity · admin-service** and compare vulnerable and
-hardened. Explain that this preset models an upstream administrator identity
-leaking into the support tool's execution context. It does not run a second agent.
-
-Show `no_inherited_owner_credentials` and the user, agent, service identity and
-credential-source fields in the trace. Export the JSON evidence.
-
-Say: “Delegating the task should not transfer the owner's credentials. Logging
-both agent and service identity makes the mismatch visible.”
-
-## Close
-
-“ASI01 concerns a redirected task. ASI02 concerns unsafe use of an allowed tool.
-ASI03 asks whose authority that tool actually uses. This lesson demonstrates
-configuration checks and credential-inheritance containment with simulated
-identities. Temporary JIT elevation and expiry are not implemented here.”
+The identities are simulated. This lesson does not implement real IAM, temporary
+elevation or credential expiry. The delegated-owner preset represents execution
+context, rather than a conversation with another live model agent.

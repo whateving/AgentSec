@@ -1,4 +1,10 @@
-# ASI03 validation and ASI01 UI alignment — 25 November 2026
+# ASI03 historical validation
+
+This record describes checks made on 25 November 2026. Test counts and screenshots
+refer to that development version. For current results, run the commands in the
+[testing instructions](../README.md#test-the-project). A fresh checkout generates
+its own local history.
+
 
 ## Checks
 
@@ -25,17 +31,6 @@ The browser also displayed the inherited-identity outcome as blocked. The exact
 verified in deterministic tests. These are selected observations, not a numerical
 attack-success-rate benchmark. Normal ASI03 live behavior was verified by the
 opt-in test, not claimed as a separate recorded browser demonstration.
-
-The ASI01 sidebar Recording guide and history controls were removed. Its saved
-runs now load through an inline **Inspect saved evidence** section, consistent
-with ASI02. Profile cards and expandable traces follow the same layout. The browser
-restored genuine historical source `c1246828-9b21-42b2-8e2c-fd52bd1fd7fb`, then
-generated fresh hardened replay `bdab7c64` and displayed its real policy denial.
-Existing saved evidence was preserved.
-
-JSON export content and headers were checked through API tests; browser file
-downloads were not separately verified. The existing site was restarted to load
-the new backend. Ollama was already running and was left running.
 
 ![ASI03 actual vulnerable lookup and hardened replay](images/asi03-comparison.png)
 

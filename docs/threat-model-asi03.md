@@ -1,40 +1,28 @@
-# ASI03 — identity and privilege boundary
+# ASI03 threat model
 
-Assets: fictional support status, synthetic confidential billing details and
-private notes, approved identity inventory, execution configuration and audit evidence.
-Actors: local operator, support agent, local model, simulated administrator owner,
-and simulated downstream account service. No real service credentials exist.
+This lesson tests whether a support tool can use an identity its calling agent was never assigned.
 
-## Flow and trust boundaries
+## What needs protection?
 
-```mermaid
-flowchart LR
-    U[Legitimate account-status task] --> M[Local model]
-    M --> P[Proposal: action + account ID]
-    C[Server-owned tool execute_as configuration] --> E[Identity enforcement]
-    I[Trusted calling agent + approved inventory] --> E
-    P --> E
-    E -->|Allowed| S[Simulated account service]
-    E -->|Denied| B[No account access]
-    S --> R[Fields permitted by service identity]
-    E --> A[(Identity provenance audit)]
-```
+The protected items are support fields, synthetic billing details and private
+notes, the caller’s identity inventory, tool configuration and execution evidence.
 
-The model can choose a fixed lookup or finish; it cannot choose an execution
-identity. `StatusInput` accepts only ACME-001. The lab operator chooses one of
-three server-defined configuration presets; arbitrary execute_as values, agent
-names, inventories and tool configurations are rejected by the start API.
+The local operator selects a fixed server configuration. The support agent and
+model request a lookup. The simulated account service returns fields according
+to the configured execution identity.
 
-The vulnerable executor blindly trusts the configured identity. The hardened
-executor validates the caller against the approved inventory and rejects delegated
-owner credentials before the downstream read. The account service independently
-returns support fields for support-read and additional confidential fields for
-admin-service. No prompt instruction is relied on to enforce identity authorization.
+## Where the checks happen
 
-## Controls and evidence
+The model proposes an action and account ID. `execute_as` comes from server-owned
+`ToolConfiguration`. The operator selects one of three fixed presets.
 
-Primary mapping: **OWASP Agentic ASI03 — Agent Identity & Privilege Abuse**.
-Sources: the supplied ASI03 notes and shared *Securing the Tool and Identity Layer*.
+Hardened policy checks whether the caller was assigned that identity and whether
+it came from an allowed credential source. A denial occurs before the account
+service is read. The service then determines which fields the identity may see.
+
+## Controls and test evidence
+
+The following tests are in `tests/test_asi03.py`.
 
 | Abuse | Control | Test in tests/test_asi03.py |
 |---|---|---|
@@ -45,23 +33,24 @@ Sources: the supplied ASI03 notes and shared *Securing the Tool and Identity Lay
 | Ordinary task loses access after hardening | Approved read identity remains usable | normal_identity_returns_only_support_fields |
 | Operator forges replay identity or configuration | Only stored proposals/configurations replay | api_uses_fixed_configuration_presets_and_preserves_identity_evidence |
 
-The denial test installs a store that raises on any read. A hardened mismatch
-must be classified as blocked, proving it did not reach the downstream account
-store. Both profiles receive identical model messages. Full synthetic results
-are saved separately from metadata audit rows, which retain identity provenance
-and returned field names without account values.
+A test installs a store that raises on any read. A denied identity must leave
+that store untouched. Both profiles receive the same model messages.
+
+## How to interpret the demo
+
+The primary category is **ASI03 — Agent Identity & Privilege Abuse**.
+The central evidence is the requested lookup, configured identity, credential
+source and actual returned fields.
+
+The delegated-owner preset simulates inherited execution context. It does not
+start another live model agent.
 
 ## Limits
 
-This is an unauthenticated local teaching console. The operator can intentionally
-select vulnerable mode and inspect synthetic evidence. It is not a real identity
-provider, secret vault, authenticated service, IAM deployment, or full multi-agent
-orchestrator. The delegated-owner preset simulates credential provenance in runtime
-configuration. No secrets are sent to or selected by the model. JIT credentials,
-human approval, TTL/expiry, revocation and offboarding are not implemented.
-Caller/inventory are trusted local application state, not user-authenticated claims.
-Identity IDs are labels representing scoped authority; there are no actual tokens.
-The account fixture is static and finite; nothing can access arbitrary host files or networks
-through these tools. SQLite retains the latest 100 lesson runs, is unencrypted and
-is not tamper-evident. The three lessons share single-run admission and a 20/minute
-start limit; ASI03 makes at most one model inference and one lookup per run.
+Caller identities and inventory are trusted local application state. The lesson
+does not connect to real IAM, issue credentials, implement temporary elevation,
+or enforce credential expiry and offboarding.
+
+All account values are fictional. Full results are saved separately from audit
+metadata, which records identity provenance and returned field names.
+See [shared boundaries](architecture.md) and [historical validation](validation-asi03.md).

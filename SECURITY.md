@@ -1,18 +1,26 @@
 # Security policy
 
-AgentSec deliberately demonstrates weak checks inside a synthetic local lab.
-Its tools should operate only on fixed fictional resources. The server binds to
-127.0.0.1 and is intended for one local operator.
+AgentSec intentionally demonstrates vulnerable behavior inside a fictional local
+lab. An unintended path to real host data, arbitrary execution or external actions
+is a security issue.
 
-Use fake data. Run from a local checkout with a local Ollama installation.
-Review the README boundaries before adapting a tool or exposing the service.
+## Run the lab safely
 
-## Reporting a security issue
+Use the supplied synthetic fixtures and keep the server on `127.0.0.1`.
+The app is designed for one local operator and has no user authentication.
 
-For an unintended vulnerability that could affect a host, real data or an
-external service, use GitHub's private vulnerability reporting feature on the
-repository when enabled. Avoid putting exploit details, credentials or personal
-data in a public issue.
+Read [Architecture and lab boundaries](docs/architecture.md) before adapting a tool
+or changing its permissions. Each hardened lesson enforces a specific boundary.
 
-Repository maintainers need to enable private vulnerability reporting after
-creating the GitHub repository. This checkout contains no public reporting address.
+## Report an unintended vulnerability
+
+Use the repository’s **Security → Report a vulnerability** option when private
+vulnerability reporting is enabled.
+
+Include the affected lesson, reproduction steps, expected boundary and observed
+result. Share only the minimum fictional evidence needed to explain the issue.
+Avoid credentials and personal data in a report.
+
+The maintainer must enable private vulnerability reporting on GitHub.
+If the option is unavailable, request a private reporting channel without posting
+sensitive reproduction details in a public issue.

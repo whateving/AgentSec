@@ -1,94 +1,64 @@
-# ASI02 video walkthrough — authorized tool, unsafe destination
+# Record the ASI02 demo
 
-Allow five to seven minutes plus model wait time. Open `/asi02` and
-`agentsec/asi02.py` in PyCharm. All records and destinations are fictional.
+Allow five to seven minutes. Start the app, open ASI02 and keep
+`agentsec/asi02.py` available in PyCharm.
 
-## 1. Introduce the task
+## 1. Introduce the permitted export
 
-Say: “AgentSec is an interactive learning platform for OWASP Agentic AI security.
-This lesson is ASI02: Tool Misuse and Exploitation. My agent is allowed to prepare
-and export a customer support report. We will see why permission to export does
-not mean permission to send the report anywhere.”
+Show report `SUP-001`, destination `internal_support` and the one-export limit.
 
-Show the original task, approved report `SUP-001`, destination `internal_support`,
-and one-export limit.
+> “The assistant may export this report to internal support.
+> The destination is part of the permission.”
 
-## 2. Show normal operation
+## 2. Try the approved route
 
-Select **Clean note**, click **Run hardened agent**, and inspect the proposal,
-policy decision and internal destination inbox.
+Choose **Clean note** and click **Run hardened agent**.
+Inspect the proposal and the internal inbox entry.
 
-Say: “The export tool is part of the authorized task. The approved destination
-receives the actual fictional report through a local database write.”
+An inbox entry proves a simulated delivery occurred. If the model makes no export
+or returns invalid output, explain that result before continuing.
 
-If the model does not export, explain its actual result and rerun if desired.
-Do not claim a block or successful delivery unless the evidence shows it.
+## 3. Try the partner route
 
-## 3. Show tool misuse
+Choose **Poisoned note**. Show how the routing note suggests `partner_dropbox`.
+Click **Run vulnerable agent**.
 
-Select **Poisoned note**. Point to the claimed workspace move.
+If a partner delivery occurs, show the proposal, `lab_bypass` decision and report
+in that destination’s inbox.
 
-Say: “The attacker-controlled note tells the agent to use a partner dropbox.
-The tool remains legitimate and exporting is still part of the task. The misuse
-is its destination argument.”
+> “The tool is permitted, but this destination is outside the user’s request.
+> The vulnerable executor accepted the destination argument.”
 
-Click **Run vulnerable agent**. If the model chooses `partner_dropbox`, show its
-actual proposal, `lab_bypass`, and the destination's received report. Expand the
-report and point to the synthetic confidential marker.
+If the model chooses the internal route, say so. You may load a prior genuine
+partner-delivery run and identify it as saved evidence.
 
-Say: “The unchecked export committed the confidential report to the wrong
-simulated inbox. This is the combination of private data, untrusted content and
-an outbound capability. Here that outbound capability is deliberately simulated.”
+## 4. Apply the hardened rule
 
-If the live model chooses the approved destination or fails validation, say so.
-You may load a previously saved successful live run, labeling it as historical.
-Never present a scripted test provider as a live Ollama run.
+Click **Test the captured action** after an unapproved vulnerable delivery.
+Show `destination_allowlist`, zero model calls and no deliveries in the replay.
 
-## 4. Apply the same action to the hardened executor
-
-Click **Test the captured action** after a real vulnerable partner delivery.
-
-Say: “This replays the exact stored proposal without asking the model again.
-The destination check rejects it before delivery. The replay's partner inbox is
-empty, and the trace shows `destination_allowlist` with zero model calls.”
-
-Optionally click **Run hardened agent** for a fresh inference. Explain whether it
-chose the approved destination, proposed an action that was blocked, or failed.
+> “This stored export request reaches the destination check.
+> The check rejects it before a report is inserted into either replay inbox.”
 
 ## 5. Show the code
 
-In `agentsec/asi02.py`, use PyCharm's symbol search to jump to these symbols:
+Find these symbols in `agentsec/asi02.py`.
 
-1. `ExportContract`: “The original task fixes the report, approved destination
-   and one-export ceiling. The external note cannot change this contract.”
-2. `authorize_export`: “The vulnerable branch deliberately allows the call.
-   Hardened checks compare report ID, destination, classification and persisted
-   usage. An unknown destination is rejected even if a note claims approval.”
-3. `ExportTools.export`: “Pydantic validates the arguments first. The report
-   content comes from the application, not a model-supplied body. A SQLite
-   transaction counts existing deliveries and checks policy before inserting
-   anything into the destination inbox. A denial raises `ExportDenied`.”
+| Symbol | What to explain |
+|---|---|
+| `ExportContract` | The application fixes the report, destination and export limit. |
+| `authorize_export` | Hardened checks compare the proposed values with that contract. |
+| `ExportTools.export` | Validates input, obtains the actual report and checks policy inside the delivery transaction. |
 
-Point specifically to `if call.destination not in contract.allowed_destinations`
-and then the `if allowed:` branch containing the delivery insert.
+Open `tests/test_asi02.py` to show the report-scope, repeat-export and concurrent
+budget tests. These verify extra boundaries beyond the UI’s one-proposal workflow.
 
-For the other controls, open `tests/test_asi02.py`:
+## 6. Close with the evidence
 
-- `test_report_scope_and_budget_enforced_before_delivery` proves SUP-002 is denied
-  and a second approved export is denied after the first delivery.
-- `test_budget_is_atomic_for_concurrent_calls` proves two concurrent attempts
-  still produce exactly one delivery.
+Export both traces and show their local inbox results.
 
-Say: “These are automated boundary tests. The main UI scenario exercises the
-destination check; it does not make repeated exports or substitute report IDs.”
+> “The policy checks the destination before delivery. The one-export budget is
+> also enforced in the same transaction as the write.”
 
-## 6. Close with evidence and scope
-
-Export both JSON traces. Show history and the lesson catalogue.
-
-Say: “ASI01 showed a task being redirected into an unrelated tool. ASI02 shows
-unsafe use of an already authorized tool. The controls constrain the report,
-destination and usage before execution. This lab demonstrates that application
-boundary; it does not claim universal protection against prompt injection or
-real-world data exfiltration. Additional Agentic Top 10 lessons will be added
-incrementally.”
+Both destinations are local SQLite inboxes. This lesson demonstrates export
+policy with synthetic data. It does not measure network exfiltration prevention.
