@@ -1,0 +1,4 @@
+Acme weekly support summary
+Status: Draft
+
+{{summary}}

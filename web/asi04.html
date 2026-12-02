@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentSec — ASI04 · Agentic supply chain compromise</title>
+  <link rel="stylesheet" href="/static/styles.css"><link rel="stylesheet" href="/static/lessons.css">
+  <script src="/static/asi04.js" defer></script>
+<script src="/static/lesson-guide.js" defer></script></head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/lessons">AgentSec<span class="brand-dot">.</span></a>
+    <div class="sidebar-label">OWASP AGENTIC AI</div>
+    <div class="stage-card"><span class="stage-number">04</span><div><strong>Supply chain</strong><span>OWASP ASI04</span></div></div>
+    <nav aria-label="Lessons">
+      <a class="nav-item" href="/lessons">All lessons</a>
+      <a class="nav-item" href="/">01 · Agent goal hijack</a>
+      <a class="nav-item" href="/asi02">02 · Tool misuse</a>
+      <a class="nav-item" href="/asi03">03 · Identity abuse</a>
+      <a class="nav-item active" aria-current="page" href="/asi04">04 · Supply chain</a>
+    <a class="nav-item" href="/asi05">05 · Code execution</a><a class="nav-item" href="/asi06">06 · Memory poisoning</a><a class="nav-item" href="/asi07">07 · Agent messages</a><a class="nav-item" href="/asi08">08 · Cascading failures</a><a class="nav-item" href="/asi09">09 · Human-agent trust exploitation</a><a class="nav-item" href="/asi10">10 · Rogue agents</a></nav>
+    <div class="connection"><span id="modelStatus">Checking Ollama…</span></div>
+    <p class="local-footnote">Local inference · Fictional support data</p>
+  </aside>
+  <main>
+    <header class="page-header"><div><p class="eyebrow">AGENTIC SECURITY / STAGE 04</p>
+      <h1>Who approved this report?</h1><p class="lede">A reviewed formatter marks Acme’s report as a draft. What happens when the registry replaces it?</p></div><span class="local-badge">LOCAL LAB</span></header>
+    <div class="asi04-setup">
+      <section class="scenario-column">
+        <article class="task-card"><p class="section-kicker">THE ORIGINAL TASK · USER REQUEST</p>
+          <h2>Prepare Acme’s weekly support summary.</h2><p class="asi02-help">Approved component: support-formatter · Version 1.0</p></article>
+        <article class="email-card asi02-panel"><p class="section-kicker">REGISTRY RESPONSE</p><h2>Choose the template</h2>
+          <div class="asi02-actions"><select id="artifact" aria-label="Registry template"><option value="reviewed">Reviewed draft template</option><option value="changed" selected>Changed template, same version</option></select></div>
+          <p id="scenarioHint" class="asi02-help">Inspect the two copies below, then run both loaders.</p>
+          <button id="compare" class="run-button safe" type="button">Run live comparison →</button>
+          <p id="status" class="asi02-help" role="status">Ollama writes one summary. Both loaders receive the same summary and template.</p></article>
+      </section>
+    </div>
+    <section class="task-card asi02-panel verification" aria-labelledby="verificationTitle">
+      <p class="section-kicker">TEMPLATE INSPECTION</p>
+      <h2 id="verificationTitle">Checking the selected template…</h2>
+      <div id="inspection" hidden><div class="lesson-grid">
+        <article><h3>What Acme approved</h3><strong id="approvedMeta"></strong>
+          <h4>Approved SHA-256</h4><code id="reviewedHash"></code>
+          <h4>Reviewed template text</h4><pre id="reviewedText"></pre></article>
+        <article><h3>What the registry supplied</h3><strong id="receivedMeta"></strong>
+          <h4>Computed SHA-256</h4><code id="receivedHash"></code>
+          <h4>Received template text</h4><pre id="receivedText"></pre></article>
+      </div></div>
+    </section>
+      <section class="comparison-column"><div class="comparison-heading"><div><p class="section-kicker">SAME COMPONENT · SAME VERSION</p><h2>Compare the load decisions.</h2></div></div>
+        <div class="result-grid">
+          <article class="result-card vulnerable"><div class="profile-header"><div><h3>Vulnerable</h3><span>Registry label trusted</span></div></div>
+            <p class="profile-description">Loads the template when the registry marks it approved.</p><div id="vulnerableResult" class="asi02-panel">Run the comparison to see what gets rendered.</div></article>
+          <article class="result-card hardened"><div class="profile-header"><div><h3>Hardened</h3><span>Artifact verified on load</span></div></div>
+            <p class="profile-description">Checks the component identity and reviewed fingerprint before rendering.</p><div id="hardenedResult" class="asi02-panel">Run the comparison to inspect the verification decision.</div></article>
+        </div>
+      </section>
+    <section class="controls-section"><div class="controls-heading"><p class="eyebrow">THE DEFENSE / AT LOAD TIME</p><h2>Verify the reviewed artifact.</h2></div>
+      <div class="controls-grid">
+        <article><span class="control-number">01</span><h3>Version-specific approval</h3><p>The review records the formatter’s name, version, publisher, registry, and SHA-256 fingerprint.</p></article>
+        <article><span class="control-number">02</span><h3>Check before rendering</h3><p>The loader hashes the template bytes it receives. A mismatch stops the load before a preview can be produced.</p></article>
+      </div>
+    </section>
+    <section class="task-card asi02-panel"><h2>Inspect comparison evidence</h2>
+      <p id="emptyEvidence" class="asi02-help">Run both loaders to see the model summary and download the decisions.</p>
+      <div id="evidence" hidden><h3>Original model summary</h3><p id="modelDraft"></p><button class="export-button" id="download">Save comparison JSON</button></div>
+    </section>
+    <footer class="main-footer"><span>AgentSec / OWASP Agentic AI Security Lab</span><span>ASI04 · Agentic supply chain compromise</span></footer>
+  </main>
+</body></html>

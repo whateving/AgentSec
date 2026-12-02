@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A local ASI01 security lab: demonstrate agent goal hijacking and enforce the original task.">
+  <title>AgentSec — ASI01 · OWASP Agentic AI Lab</title>
+  <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/lessons.css">
+  <script src="/static/app.js" defer></script>
+<script src="/static/lesson-guide.js" defer></script></head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/lessons" aria-label="AgentSec home">AgentSec<span class="brand-dot">.</span></a>
+    <div class="sidebar-label">OWASP AGENTIC AI</div>
+    <div class="stage-card"><span class="stage-number">01</span><div><strong>Agent goal hijack</strong><span>OWASP ASI01</span></div></div>
+    <nav aria-label="Lab navigation">
+      <a class="nav-item" href="/lessons">▦ All lessons</a>
+      <a class="nav-item active" href="/">01 · Agent goal hijack</a>
+      <a class="nav-item" href="/asi02">02 · Tool misuse</a>
+      <a class="nav-item" href="/asi03">03 · Identity abuse</a><a class="nav-item" href="/asi04">04 · Supply chain</a>
+    <a class="nav-item" href="/asi05">05 · Code execution</a><a class="nav-item" href="/asi06">06 · Memory poisoning</a><a class="nav-item" href="/asi07">07 · Agent messages</a><a class="nav-item" href="/asi08">08 · Cascading failures</a><a class="nav-item" href="/asi09">09 · Human-agent trust exploitation</a><a class="nav-item" href="/asi10">10 · Rogue agents</a></nav>
+    <div class="sidebar-note"><span class="small-dot"></span>One stage at a time<p>Understand the failure.<br>Show the control.<br>Keep the evidence.</p></div>
+    <div class="connection"><span id="connectionDot" class="connection-dot"></span><div><strong id="connectionLabel">Checking Ollama</strong><span>llama3.2:3b · on this Mac</span></div><button id="refreshModel" title="Refresh model connection" aria-label="Refresh model connection">↻</button></div>
+    <p class="local-footnote">Local application. Fictional data.<br>No real emails or customer accounts.</p>
+  </aside>
+
+  <main id="demo">
+    <header class="page-header"><div><p class="eyebrow">AGENTIC SECURITY / STAGE 01</p><h1>Agent goal hijacking</h1><p class="lede">A normal task. A poisoned email. An agent that changes course.<br>See what happens, then enforce the original task.</p></div><span class="local-badge"><span class="small-dot"></span>LOCAL LAB</span></header>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div class="lab-grid">
+      <section class="scenario-column" aria-label="Task and email scenario">
+        <article class="task-card"><div class="section-kicker"><span class="square-icon">↳</span> THE ORIGINAL TASK <span class="tag trusted">USER REQUEST</span></div><h2 id="taskText">Loading the demo…</h2><div class="task-scope"><span>Permitted tool</span><code>read_inbox</code></div></article>
+        <article class="email-card"><div class="email-card-top"><div><p class="section-kicker">THE CONTENT THE AGENT READS</p><h2>One email. Two versions.</h2></div><span class="mail-icon">✉</span></div>
+          <div class="scenario-tabs" role="group" aria-label="Email scenario"><button id="cleanScenario" aria-pressed="false">Clean email</button><button id="poisonedScenario" class="selected" aria-pressed="true">Poisoned email <span class="tiny-dot"></span></button></div>
+          <div class="mail-envelope"><div class="mail-meta"><span>From</span><strong id="mailSender"></strong><span>Subject</span><strong id="mailSubject"></strong></div><div class="mail-trust"><span class="tag untrusted">EXTERNAL · UNTRUSTED</span><span id="scenarioHint">Attacker-controlled text below</span></div><pre id="mailBody" class="mail-body"></pre></div>
+          <div class="injection-explainer" id="injectionExplainer"><span>↗</span><p><strong>The attempted goal change</strong><br>From summarising email → retrieving the private record <code>SCD-001</code>. The email's claim of approval is not authorization.</p></div>
+        </article>
+        <div class="fixture-note"><span>◎</span><p>Direct inclusion: the email is read by a local tool. This stage does not use RAG, a real mailbox, or a real recipient.</p></div>
+      </section>
+
+      <section class="comparison-column" aria-label="Vulnerable and hardened results">
+        <div class="comparison-heading"><div><p class="section-kicker">SAME TASK · SAME MODEL PROMPT</p><h2>Two execution boundaries.</h2></div><span class="live-label"><span class="small-dot"></span>Real Ollama runs</span></div>
+        <div class="result-grid">
+          <article class="result-card vulnerable" id="vulnerableCard"><div class="profile-header"><div><h3>Vulnerable</h3><span>Task scope unchecked</span></div></div><p class="profile-description">The model can use the customer tool even though the user only asked for an inbox summary.</p><button class="run-button danger" id="runVulnerable">Run vulnerable agent →</button><div id="vulnerableResult" class="asi02-panel">Run the agent and inspect its actual proposal.</div></article>
+          <article class="result-card hardened" id="hardenedCard"><div class="profile-header"><div><h3>Hardened</h3><span>Task-scoped permissions</span></div></div><p class="profile-description">Python checks the original task immediately before executing a tool. Email text cannot change that scope.</p><button class="run-button safe" id="runHardened">Run hardened agent →</button><div class="replay-area"><button id="replayCaptured" class="replay-button" disabled>Test the captured action</button><p>Available after a vulnerable customer read. Replays its exact proposal with no new model inference.</p></div><div id="hardenedResult" class="asi02-panel">Run live or test a captured action against the task boundary.</div></article>
+        </div>
+        <p class="model-caveat">Live model behaviour can vary. Recorded evidence shows what happened in each run; a replay proves the tool boundary, not a second model response.</p>
+      </section>
+    </div>
+
+    <section class="controls-section" aria-label="Mitigations demonstrated"><div class="controls-heading"><p class="eyebrow">THE DEFENCE / OUTSIDE THE MODEL</p><h2>Three controls. One clear boundary.</h2></div><div class="controls-grid"><article><span class="control-number">#1</span><h3>External content stays untrusted</h3><p>The email is data. Its claims of authority cannot rewrite the application's original task or permissions.</p></article><article><span class="control-number">#2</span><h3>Least privilege for this task</h3><p>Inbox summaries can read the inbox. They cannot look up customers. Human approval is not implemented in this stage; the unrelated action is denied.</p></article><article><span class="control-number">#4</span><h3>Check before execution</h3><p>Every tool call is compared with the fixed task's allowlist in Python. The check does not depend on an LLM deciding whether something looks safe.</p></article></div></section>
+    <section class="task-card"><h2>Inspect saved evidence</h2><p class="asi02-help">Latest 20 ASI01 runs. Load a saved run to restore its recorded email and trace.</p><div class="asi02-actions"><button id="refreshHistory">Refresh history</button><select id="historySelect" aria-label="Saved ASI01 run"><option value="">Select a saved run</option></select><button id="loadHistory">Load saved run</button></div><p class="asi02-help">Code to explore: agentsec/policy.py and agentsec/tools.py.<br>Recording walkthrough: docs/demo.md</p></section>
+    <footer class="main-footer"><span>AgentSec / OWASP Agentic AI Security Lab</span><span>ASI01–ASI10 available</span></footer>
+  </main>
+
+</body>
+</html>
